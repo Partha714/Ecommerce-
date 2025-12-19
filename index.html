@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ModernShop | Minimal E-commerce</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .cart-sidebar { transition: transform 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-8">
+                    <h1 class="text-2xl font-bold tracking-tight text-indigo-600">MODERN<span>SHOP</span></h1>
+                    <div class="hidden md:flex gap-6 text-sm font-medium text-gray-600">
+                        <a href="#" class="hover:text-indigo-600">New Arrivals</a>
+                        <a href="#" class="hover:text-indigo-600">Men</a>
+                        <a href="#" class="hover:text-indigo-600">Women</a>
+                        <a href="#" class="hover:text-indigo-600">Sale</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="p-2 hover:bg-gray-100 rounded-full"><i data-lucide="search"></i></button>
+                    <button onclick="toggleCart()" class="p-2 hover:bg-gray-100 rounded-full relative">
+                        <i data-lucide="shopping-cart"></i>
+                        <span id="cart-count" class="absolute top-0 right-0 bg-indigo-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0">
+                <span class="text-indigo-600 font-semibold tracking-wide uppercase text-sm">Season Sale</span>
+                <h2 class="mt-4 text-5xl md:text-6xl font-extrabold leading-tight">Elevate Your Everyday Style.</h2>
+                <p class="mt-6 text-lg text-gray-600 max-w-md">Discover our curated collection of premium essentials designed for comfort and longevity.</p>
+                <div class="mt-10">
+                    <a href="#products" class="bg-gray-900 text-white px-8 py-4 rounded-lg font-medium hover:bg-gray-800 transition">Shop Collection</a>
+                </div>
+            </div>
+            <div class="md:w-1/2 bg-gray-100 rounded-2xl p-12">
+                <div class="aspect-square bg-gray-200 rounded-xl flex items-center justify-center text-gray-400">
+                    <i data-lucide="image" size="100"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="products" class="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-end mb-12">
+            <div>
+                <h3 class="text-3xl font-bold">Featured Products</h3>
+                <p class="text-gray-500 mt-2">Our most loved pieces this week.</p>
+            </div>
+            <button class="text-indigo-600 font-semibold hover:underline">View All</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="product-container">
+            </div>
+    </main>
+
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/50 z-[60] hidden"></div>
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-full max-w-md bg-white z-[70] shadow-2xl translate-x-full cart-sidebar p-6 flex flex-col">
+        <div class="flex justify-between items-center mb-8">
+            <h4 class="text-xl font-bold">Your Cart</h4>
+            <button onclick="toggleCart()" class="p-2 hover:bg-gray-100 rounded-full"><i data-lucide="x"></i></button>
+        </div>
+        
+        <div id="cart-items" class="flex-grow overflow-y-auto space-y-4">
+            <p class="text-gray-500 text-center mt-10">Your cart is empty.</p>
+        </div>
+
+        <div class="border-t pt-6 mt-6">
+            <div class="flex justify-between text-lg font-bold mb-4">
+                <span>Total</span>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <button class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold hover:bg-indigo-700 transition">Checkout Now</button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Sample Data
+        const products = [
+            { id: 1, name: "Premium Cotton Tee", price: 35.00, category: "Apparel" },
+            { id: 2, name: "Minimalist Watch", price: 120.00, category: "Accessories" },
+            { id: 3, name: "Canvas Backpack", price: 85.00, category: "Bags" },
+            { id: 4, name: "Leather Sneakers", price: 110.00, category: "Footwear" },
+        ];
+
+        let cart = [];
+
+        // Render Products
+        const container = document.getElementById('product-container');
+        products.forEach(product => {
+            container.innerHTML += `
+                <div class="group relative bg-white border border-gray-100 rounded-2xl p-4 hover:shadow-xl transition-shadow">
+                    <div class="aspect-square bg-gray-100 rounded-xl mb-4 flex items-center justify-center text-gray-300 overflow-hidden">
+                         <i data-lucide="package" size="48"></i>
+                    </div>
+                    <p class="text-xs text-indigo-600 font-bold uppercase tracking-widest">${product.category}</p>
+                    <h4 class="text-lg font-semibold mt-1">${product.name}</h4>
+                    <p class="text-gray-500 mt-1">$${product.price.toFixed(2)}</p>
+                    <button onclick="addToCart(${product.id})" class="mt-4 w-full bg-gray-900 text-white py-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
+                        Add to Cart
+                    </button>
+                </div>
+            `;
+        });
+
+        // Cart Logic
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            sidebar.classList.toggle('translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCartUI();
+            if(document.getElementById('cart-sidebar').classList.contains('translate-x-full')) {
+                toggleCart();
+            }
+        }
+
+        function updateCartUI() {
+            const cartItems = document.getElementById('cart-items');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotal = document.getElementById('cart-total');
+            
+            cartCount.innerText = cart.length;
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center mt-10">Your cart is empty.</p>';
+                cartTotal.innerText = '$0.00';
+                return;
+            }
+
+            cartItems.innerHTML = cart.map((item, index) => `
+                <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-lg">
+                    <div class="w-16 h-16 bg-gray-200 rounded flex items-center justify-center"><i data-lucide="package" size="20"></i></div>
+                    <div class="flex-grow">
+                        <h5 class="font-semibold text-sm">${item.name}</h5>
+                        <p class="text-gray-500 text-xs">$${item.price.toFixed(2)}</p>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="text-red-400 hover:text-red-600"><i data-lucide="trash-2" size="18"></i></button>
+                </div>
+            `).join('');
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            cartTotal.innerText = `$${total.toFixed(2)}`;
+            lucide.createIcons();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+    </script>
+</body>
+</html>
